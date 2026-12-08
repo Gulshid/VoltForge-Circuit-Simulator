@@ -146,29 +146,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final selected = s.circuit.part(s.selected ?? '');
     return Scaffold(
       appBar: AppBar(
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Circuit editor',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              'VOLTFORGE / WORKSPACE',
-              style: TextStyle(fontSize: 10, letterSpacing: 1.4),
-            ),
-          ],
-        ),
+        title: const Text('Circuit editor'),
         actions: [
-          IconButton(
-            tooltip: result == null ? 'Start simulation' : 'Stop simulation',
+          TextButton.icon(
             onPressed: () => ref.read(liveSimulationProvider.notifier).toggle(),
-            icon: Icon(
-              result == null
-                  ? Icons.play_circle_outline
-                  : Icons.stop_circle_outlined,
-              color: result == null ? null : colors.primary,
-            ),
+            icon: Icon(result == null ? Icons.play_arrow_rounded : Icons.stop_rounded),
+            label: Text(result == null ? 'Run' : 'Stop'),
           ),
           IconButton(
             tooltip: 'Analysis and voltmeter',
@@ -209,39 +192,21 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                     onSelected: (_) => ctrl.toggleWire(),
                   ),
                   const SizedBox(width: 8),
-                  FilterChip(
-                    label: const Text('Grid'),
-                    selected: s.grid,
-                    onSelected: (_) => ctrl.toggleGrid(),
-                  ),
-                  IconButton(
-                    tooltip: 'Cancel tool',
-                    onPressed: ctrl.cancel,
-                    icon: const Icon(Icons.close),
-                  ),
-                  IconButton(
-                    tooltip: 'Clear circuit',
-                    onPressed: () async {
-                      final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                          title: const Text('Clear circuit?'),
-                          content: const Text('You can undo this action.'),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(c, false),
-                              child: const Text('Cancel'),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(c, true),
-                              child: const Text('Clear'),
-                            ),
-                          ],
-                        ),
-                      );
+                  if (s.placing != null || s.wiring)
+                    IconButton(tooltip: 'Cancel tool', onPressed: ctrl.cancel, icon: const Icon(Icons.close)),
+                  PopupMenuButton<String>(
+                    tooltip: 'More editor tools',
+                    onSelected: (value) async {
+                      if (value == 'grid') { ctrl.toggleGrid(); return; }
+                      final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+                        title: const Text('Clear circuit?'), content: const Text('You can undo this action.'),
+                        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+                          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Clear'))],
+                      ));
                       if (ok == true && mounted) ctrl.clear();
                     },
-                    icon: const Icon(Icons.delete_sweep_outlined),
+                    itemBuilder: (_) => [PopupMenuItem(value: 'grid', child: Text(s.grid ? 'Turn grid snapping off' : 'Turn grid snapping on')),
+                      const PopupMenuItem(value: 'clear', child: Text('Clear circuit'))],
                   ),
                 ],
               ),
@@ -260,7 +225,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           ? (s.pending == null
                                 ? 'Tap the first terminal'
                                 : 'Tap the destination terminal')
-                          : 'Drag components • Pinch to zoom • Drag empty space to pan',
+                          : s.circuit.parts.isEmpty ? 'Choose a component below, then tap the canvas.' : 'Tap to select • Drag to move • Pinch to zoom',
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
@@ -347,11 +312,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               child: Row(
                 children: [
                   const Text(
-                    'COMPONENT LIBRARY',
+                    'Add component',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 1,
+                      letterSpacing: 0,
                     ),
                   ),
                   const Spacer(),
@@ -363,7 +328,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               ),
             ),
             SizedBox(
-              height: 86,
+              height: 72,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -393,7 +358,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               CustomPaint(
-                                size: const Size(58, 40),
+                                size: const Size(50, 30),
                                 painter: SymbolIcon(t, colors.primary),
                               ),
                               Text(
