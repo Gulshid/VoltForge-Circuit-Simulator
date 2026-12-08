@@ -68,15 +68,35 @@ class _WorkspaceState extends ConsumerState<Workspace> {
       body: IndexedStack(index: index, children: [
         SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
           Row(children: [Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(14)), child: Icon(Icons.electric_bolt_rounded, color: colors.onPrimaryContainer)), const SizedBox(width: 12), Text('VoltForge', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)), const Spacer(), IconButton(tooltip: 'Settings', onPressed: settings, icon: const Icon(Icons.settings_outlined))]),
-          const SizedBox(height: 32),
-          Text('Your circuit lab', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8), const Text('Build, connect and simulate circuits.'), const SizedBox(height: 24),
-          FilledButton.icon(onPressed: newCircuit, icon: const Icon(Icons.add), label: const Text('New circuit')),
-          const SizedBox(height: 8), OutlinedButton.icon(onPressed: open, icon: const Icon(Icons.edit_outlined), label: const Text('Open editor')),
-          const SizedBox(height: 32), Text('Explore', style: theme.textTheme.titleMedium), const SizedBox(height: 10),
-          Card(child: ListTile(leading: const Icon(Icons.school_outlined), title: const Text('Learn electronics'), subtitle: const Text('Guided lessons and examples'), trailing: const Icon(Icons.chevron_right), onTap: () => go(2))),
-          Card(child: ListTile(leading: const Icon(Icons.folder_outlined), title: const Text('Saved projects'), subtitle: const Text('Open or manage your circuits'), trailing: const Icon(Icons.chevron_right), onTap: () => go(3))),
-          const SizedBox(height: 24), Text('Works offline • DC simulation', style: theme.textTheme.bodySmall),
+          const SizedBox(height: 24),
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(26),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xFF123F40), Color(0xFF0B1928)])),
+            child: Stack(children: [
+              const Positioned.fill(child: CustomPaint(painter: ForgeCircuitPattern())),
+              Padding(padding: const EdgeInsets.all(24), child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('YOUR DIGITAL ELECTRONICS LAB', style: TextStyle(color: Color(0xFF99F6E4), fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 18),
+                  const Text('Build circuits.\nExplore connections.', style: TextStyle(color: Colors.white, fontSize: 30, height: 1.15, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 12),
+                  const Text('Design, connect and simulate electrical circuits in your own offline workspace.', style: TextStyle(color: Color(0xFFCBD5E1), height: 1.5)),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF99F6E4), foregroundColor: const Color(0xFF123F40)), onPressed: open, icon: const Icon(Icons.arrow_forward_rounded), label: const Text('Open editor')),
+                ],
+              )),
+            ]),
+          ),
+          const SizedBox(height: 28),
+          Text('Workspace', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          _HomeCard(icon: Icons.add_box_outlined, title: 'New circuit', subtitle: 'Start with a blank canvas', onTap: newCircuit),
+          _HomeCard(icon: Icons.school_outlined, title: 'Learn electronics', subtitle: 'Guided lessons and circuit examples', onTap: () => go(2)),
+          _HomeCard(icon: Icons.folder_outlined, title: 'Saved projects', subtitle: 'Open and manage your circuits', onTap: () => go(3)),
+          const SizedBox(height: 16),
+          Row(children: [Icon(Icons.offline_bolt_outlined, color: colors.primary, size: 18), const SizedBox(width: 8), Expanded(child: Text('Offline workspace • Live DC analysis', style: theme.textTheme.bodySmall))]),
         ])),
         const EditorScreen(), LessonsScreen(onOpen: open),
         if (projectsVisited) ProjectsScreen(onOpen: open) else const SizedBox.shrink(),
@@ -87,6 +107,30 @@ class _WorkspaceState extends ConsumerState<Workspace> {
         NavigationDestination(icon: Icon(Icons.school_outlined), selectedIcon: Icon(Icons.school_rounded), label: 'Learn'),
         NavigationDestination(icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder_rounded), label: 'Projects'),
       ]),
+    );
+  }
+}
+
+class _HomeCard extends StatelessWidget {
+  final IconData icon;
+  final String title, subtitle;
+  final VoidCallback onTap;
+  const _HomeCard({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        leading: Container(width: 48, height: 48, decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: colors.onPrimaryContainer)),
+        title: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: onTap,
+      ),
     );
   }
 }
