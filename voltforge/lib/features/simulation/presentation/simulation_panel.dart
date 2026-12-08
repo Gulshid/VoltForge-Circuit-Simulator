@@ -1,3 +1,4 @@
+import 'power_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../editor/domain/circuit.dart';
@@ -30,6 +31,7 @@ class _SimulationPanelState extends ConsumerState<SimulationPanel>{
         const Text('A dash indicates an undefined reading, including probes on different floating islands.'),
         const SizedBox(height:18),Text('Branch measurements',style:Theme.of(context).textTheme.titleLarge),
         for(final p in circuit.parts.where((p)=>p.type!=PartType.ground))Card(child:ListTile(title:Text('${p.type.title} ${circuit.parts.indexOf(p)+1}'),subtitle:Text('ΔV ${reading(result.branches[p.id]?.voltage,'V')}  •  I ${reading(result.branches[p.id]?.current,'A')}\nP ${reading(result.branches[p.id]?.power,'W')}'),trailing:p.type==PartType.switcher?Switch(value:p.closed,onChanged:(v)=>ref.read(editorProvider.notifier).update(p.copyWith(closed:v))):null)),
+        PowerChart(circuit:circuit,result:result),
         const SizedBox(height:18),Text('Node potentials',style:Theme.of(context).textTheme.titleLarge),
         for(var n=0;n<result.graph.nodeCount;n++)ListTile(dense:true,title:Text('Node ${n+1}'),subtitle:Text('Reference: ${result.referenceByNode[n]==null?'undefined':'node ${result.referenceByNode[n]!+1}'}'),trailing:Text(reading(result.nodeVoltages[n],'V'))),
         const Text('Ideal wires and closed switches have zero voltage drop; their individual currents are not uniquely determined by this model.'),

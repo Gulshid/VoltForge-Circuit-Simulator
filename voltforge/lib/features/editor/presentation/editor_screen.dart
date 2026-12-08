@@ -150,7 +150,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Untitled circuit',
+              'Circuit editor',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             Text(
@@ -239,7 +239,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                           ],
                         ),
                       );
-                      if (ok == true) ctrl.clear();
+                      if (ok == true && mounted) ctrl.clear();
                     },
                     icon: const Icon(Icons.delete_sweep_outlined),
                   ),
@@ -371,7 +371,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   for (final t in PartType.values)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: InkWell(
+                      child: Tooltip(
+                        message: 'Place ${t.title}',
+                        child: InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: () => ctrl.choose(t),
                         child: Container(
@@ -401,6 +403,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             ],
                           ),
                         ),
+                      ),
                       ),
                     ),
                 ],

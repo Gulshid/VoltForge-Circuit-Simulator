@@ -28,5 +28,6 @@ class EditorController extends Notifier<EditorState>{
  void duplicate(){final p=state.circuit.part(state.selected??'');if(p==null)return;final q=Part(id:_uuid.v4(),type:p.type,position:p.position+const Point(40,40),turns:p.turns,value:p.value,closed:p.closed);_commit(state.circuit.copyWith(parts:[...state.circuit.parts,q]),selected:q.id);}
  void undo(){if(_undo.isEmpty)return;_redo.add(state.circuit);_set(circuit:_undo.removeLast(),wiring:false);}
  void redo(){if(_redo.isEmpty)return;_undo.add(state.circuit);_set(circuit:_redo.removeLast(),wiring:false);}
+ void load(Circuit circuit)=>_commit(circuit);
  void clear()=>_commit(Circuit());
 }
