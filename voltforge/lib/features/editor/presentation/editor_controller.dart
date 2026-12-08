@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../domain/circuit.dart';
 final editorProvider=NotifierProvider<EditorController,EditorState>(EditorController.new);
-final simulationProvider=Provider<String>((ref)=>'DC solver arrives in Phase 4');
 class EditorState {
  final Circuit circuit; final String? selected; final TerminalRef? pending; final bool wiring,grid; final PartType? placing; final bool canUndo,canRedo;
  EditorState(this.circuit,{this.selected,this.pending,this.wiring=false,this.grid=true,this.placing,this.canUndo=false,this.canRedo=false});
